@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinkedIn Scraper Trigger</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    form {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      width: 360px;
+    }
+    h2 {
+      text-align: center;
+      color: #333;
+    }
+    label {
+      font-weight: bold;
+      margin-top: 12px;
+      display: block;
+    }
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-top: 4px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    button {
+      margin-top: 18px;
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 6px;
+      width: 100%;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    #status {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <form id="n8nForm">
+    <h2>LinkedIn Scraper Trigger</h2>
+
+    <label>Keyword</label>
+    <input type="text" name="keyword" required>
+
+    <label>City</label>
+    <input type="text" name="city">
+
+    <label>Max Results</label>
+    <input type="number" name="maxResults" value="10">
+
+    <label>API Key</label>
+    <input type="text" name="apiKey" required>
+
+    <label>Search Engine ID</label>
+    <input type="text" name="searchEngineId" required>
+
+    <label>Results Per Page</label>
+    <input type="number" name="resultsPerPage" value="10">
+
+    <label>Total Pages</label>
+    <input type="number" name="totalPages" value="1">
+
+    <button type="submit">Trigger Workflow</button>
+    <div id="status"></div>
+  </form>
+
+  <script>
+    const form = document.getElementById('n8nForm');
+    const statusDiv = document.getElementById('status');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      statusDiv.textContent = "⏳ Sending data to n8n...";
+
+      const formData = Object.fromEntries(new FormData(form).entries());
+
+      try {
+        const res = await fetch("https://tibiro6364lovle0.app.n8n.cloud/webhook/linkedin-scraper", {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(formData)
+        });
+
+        if (res.ok) {
+          statusDiv.textContent = "✅ Workflow triggered successfully!";
+          statusDiv.style.color = "green";
+          form.reset();
+        } else {
+          statusDiv.textContent = "⚠️ Something went wrong while triggering workflow.";
+          statusDiv.style.color = "red";
+        }
+      } catch (err) {
+        statusDiv.textContent = "❌ Error: " + err.message;
+        statusDiv.style.color = "red";
+      }
+    });
+  </script>
+</body>
+</html>
